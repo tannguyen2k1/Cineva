@@ -26,6 +26,9 @@ app/.idea/
 app/**/*.iml
 app/android/.gradle/
 app/android/local.properties
+app/android/key.properties
+app/android/app/*.jks
+app/android/app/*.keystore
 app/ios/Pods/
 app/ios/.symlinks/
 app/ios/Flutter/Flutter.podspec
