@@ -31,6 +31,9 @@ concurrency:
 
 env:
   FLUTTER_CHANNEL: stable
+  # Pinned to the local dev version so CI matches the project's AGP/Gradle setup.
+  # Bump together with android/settings.gradle.kts (AGP) + gradle-wrapper.properties.
+  FLUTTER_VERSION: "3.47.4"
   # Priority: manual input > repo variable (Settings → Variables) > app default
   API_BASE: ${{ inputs.api_base || vars.API_BASE }}
 
@@ -56,6 +59,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: ${{ env.FLUTTER_CHANNEL }}
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Restore release keystore
@@ -115,6 +119,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: ${{ env.FLUTTER_CHANNEL }}
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - run: flutter pub get
