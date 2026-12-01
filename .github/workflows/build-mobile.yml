@@ -203,6 +203,15 @@ jobs:
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
           mkdir -p ../dist Payload
           cp -R build/ios/iphoneos/Runner.app Payload/
+          # Ad-hoc sign (no Apple account needed). Fully unsigned Mach-O binaries make
+          # AltStore/SideStore's ldid crash ("end >= size - 0x10") when re-signing.
+          APP=Payload/Runner.app
+          find "$APP" \( -name "*.dylib" -o -name "*.framework" -o -name "*.appex" \) -prune -print0 |
+            while IFS= read -r -d '' ITEM; do
+              codesign --force --sign - --timestamp=none "$ITEM"
+            done
+          codesign --force --sign - --timestamp=none "$APP"
+          codesign --verify --deep --strict "$APP"
           zip -qry "../dist/cineva-${VERSION}-${{ github.run_number }}-unsigned.ipa" Payload
 
       - name: Clean up keychain
