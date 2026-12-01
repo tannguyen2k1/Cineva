@@ -86,7 +86,8 @@ jobs:
 
       - name: Build APK
         run: |
-          ARGS=(--release --build-number=${{ github.run_number }})
+          # arm64 only: 32-bit ARM / x86 devices are negligible → ~1/3 of the fat APK size.
+          ARGS=(--release --target-platform android-arm64 --build-number=${{ github.run_number }})
           if [ -n "$API_BASE" ]; then ARGS+=(--dart-define=API_BASE="$API_BASE"); fi
           flutter build apk "${ARGS[@]}"
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
@@ -192,10 +193,10 @@ jobs:
           mkdir -p ../dist
           cp build/ios/ipa/*.ipa "../dist/cineva-${VERSION}-${{ github.run_number }}.ipa"
 
-      - name: Build unsigned IPA (no signing secrets)
+      - name: Build sideload IPA (ad-hoc signed, no signing secrets)
         if: env.HAS_IOS_SIGNING != 'true'
         run: |
-          echo "::warning::iOS signing secrets not set — producing an UNSIGNED IPA (must be re-signed before install)."
+          echo "::warning::iOS signing secrets not set — producing an ad-hoc signed IPA (install via AltStore/Sideloadly)."
           ARGS=(--release --no-codesign --build-number=${{ github.run_number }})
           if [ -n "$API_BASE" ]; then ARGS+=(--dart-define=API_BASE="$API_BASE"); fi
           flutter build ios "${ARGS[@]}"
@@ -211,7 +212,7 @@ jobs:
             done
           codesign --force --sign - --timestamp=none "$APP"
           codesign --verify --deep --strict "$APP"
-          zip -qry "../dist/cineva-${VERSION}-${{ github.run_number }}-unsigned.ipa" Payload
+          zip -qry "../dist/cineva-${VERSION}-${{ github.run_number }}.ipa" Payload
 
       - name: Clean up keychain
         if: always() && env.HAS_IOS_SIGNING == 'true'
